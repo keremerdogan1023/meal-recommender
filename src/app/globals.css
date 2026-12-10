@@ -92,18 +92,22 @@ button {
   border: 2px solid var(--cobalt); border-radius: var(--r-tile);
   transition: background-color .15s ease-out, color .15s ease-out, transform .1s ease-out;
 }
-button:hover { background: var(--cobalt-wash); }
+/* Hover only where a real pointer hovers; touch fires phantom hovers on tap. */
+@media (hover: hover) and (pointer: fine) {
+  button:hover { background: var(--cobalt-wash); }
+  button.primary:hover { background: var(--cobalt-deep); }
+  button.danger:hover { background: var(--error-wash); }
+  button.link:hover { background: none; color: var(--cobalt-deep); }
+  button.choice:hover { border-color: var(--cobalt); background: var(--surface); }
+}
 button:active { transform: scale(.98); }
 button:disabled { opacity: .6; cursor: progress; }
 button.primary { background: var(--cobalt); color: var(--on-cobalt); }
-button.primary:hover { background: var(--cobalt-deep); }
 button.danger { color: var(--error); border-color: var(--error); }
-button.danger:hover { background: var(--error-wash); }
 button.link {
   min-height: 44px; padding: 0; border: 0; background: none; font-weight: 500;
   color: var(--cobalt); text-decoration: underline; text-underline-offset: 3px; align-self: flex-start;
 }
-button.link:hover { background: none; color: var(--cobalt-deep); }
 :is(button, a, input, select, summary):focus-visible { outline: 3px solid var(--saffron); outline-offset: 2px; transition: none; }
 input[type=checkbox] { width: 1.4rem; height: 1.4rem; margin: 0; accent-color: var(--turquoise); flex: none; }
 
@@ -120,7 +124,6 @@ button.choice {
   text-align: left; font: 700 var(--step-1)/1.15 var(--font); color: var(--ink);
   background: var(--surface); border: 2px solid var(--line); border-radius: var(--r-tile);
 }
-button.choice:hover { border-color: var(--cobalt); background: var(--surface); }
 button.choice.selected { border-color: var(--cobalt); background: var(--cobalt-wash); color: var(--cobalt-deep); }
 .question > .chips, .question > input, .question > button.primary { margin-top: .5rem; }
 .chips { display: flex; flex-wrap: wrap; gap: .5rem; }
@@ -153,6 +156,10 @@ ul.ingredients input:checked + span { color: var(--ink-soft); text-decoration: l
 .recipe ol { padding-left: 1.5rem; margin: .25rem 0 0; }
 .recipe ol li { margin-bottom: .6rem; padding-left: .25rem; }
 .recipe ol li::marker { font-weight: 800; color: var(--cobalt); }
+
+/* Vertical drags scroll natively; horizontal ones belong to the swipe. */
+.swipeable { touch-action: pan-y; will-change: transform; }
+.swipeable[data-dragging] { user-select: none; cursor: grabbing; }
 
 /* Thumb-reach action bar for the two decisions on a recipe. */
 .actions {

@@ -6,6 +6,7 @@ import { NUTRITION, GROUP_NAMES, type Group } from "@/lib/nutrition";
 import { recommend, resolveAvoid, serve, type Answers, type Lang, type Meal, type Mood, type Profile, type Result } from "@/lib/engine";
 import { t, type Key } from "@/lib/i18n";
 import { markEaten } from "./actions";
+import { useSwipeLeft } from "./swipe";
 
 const MEALS: Meal[] = ["breakfast", "lunch", "snack", "dinner"];
 const MOODS: Mood[] = ["protein", "healthy", "delicious"];
@@ -31,6 +32,9 @@ export default function Recommender({ lang, profile, alwaysAvoid, recentIds }: {
   const [have, setHave] = useState<Set<string>>(new Set());
   const [note, setNote] = useState("");
   const [saving, setSaving] = useState(false);
+  const { ref: swipeRef, ...swipe } = useSwipeLeft(() => {
+    if (result?.serving) run(a, [...skipped, result.serving.recipe.id]);
+  });
 
   const typed = freeText.split(",").map((s) => s.trim()).filter(Boolean);
   const unknownTyped = typed.filter((s) => !resolveAvoid(s).length);
@@ -120,9 +124,10 @@ export default function Recommender({ lang, profile, alwaysAvoid, recentIds }: {
     return `${pieces ? `${pieces} × ` : ""}${n.name[lang]} (${g} g)`;
   };
   return (
-    <article className="stack recipe">
+    <article className="stack recipe swipeable" ref={swipeRef} {...swipe}>
       <h1>{recipe.name[lang]}</h1>
       <p className="meta"><span>{recipe.minutes} {L("minutes")}</span><span>{L(recipe.cuisine as Key)}</span></p>
+      <p className="hint">{L("swipeHint")}</p>
       <dl className="macros">
         <div><dt>{L("kcal")}</dt><dd>{Math.round(macros.kcal)}</dd></div>
         <div><dt>{L("p")}</dt><dd>{Math.round(macros.p)} g</dd></div>
