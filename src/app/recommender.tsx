@@ -30,6 +30,7 @@ export default function Recommender({ lang, profile, alwaysAvoid, recentIds }: {
   const [result, setResult] = useState<Result | null>(null);
   const [have, setHave] = useState<Set<string>>(new Set());
   const [note, setNote] = useState("");
+  const [saving, setSaving] = useState(false);
 
   const typed = freeText.split(",").map((s) => s.trim()).filter(Boolean);
   const unknownTyped = typed.filter((s) => !resolveAvoid(s).length);
@@ -46,14 +47,20 @@ export default function Recommender({ lang, profile, alwaysAvoid, recentIds }: {
     <button key={label} className={selected ? "choice selected" : "choice"} aria-pressed={selected} onClick={onClick}>{label}</button>
   );
 
+  const progress = (n: number) => (
+    <p className="progress"><span>{L("stepOf").replace("{n}", String(n))}</span><progress max={4} value={n} aria-hidden="true" /></p>
+  );
+
   if (step === 0) return (
     <section className="stack question">
+      {progress(1)}
       <h1>{L("meal")}</h1>
       {MEALS.map((m) => choice(L(m), a.meal === m, () => { setA({ ...a, meal: m }); setStep(1); }))}
     </section>
   );
   if (step === 1) return (
     <section className="stack question">
+      {progress(2)}
       <h1>{L("mood")}</h1>
       {MOODS.map((m) => choice(L(m), false, () => { setA({ ...a, mood: m }); setStep(2); }))}
       <button className="link" onClick={() => setStep(0)}>{L("back")}</button>
@@ -61,6 +68,7 @@ export default function Recommender({ lang, profile, alwaysAvoid, recentIds }: {
   );
   if (step === 2) return (
     <section className="stack question">
+      {progress(3)}
       <h1>{L("cuisine")}</h1>
       {choice(L("youChoose"), false, () => { setA({ ...a, cuisine: null }); setStep(3); })}
       <div className="choices">
@@ -71,6 +79,7 @@ export default function Recommender({ lang, profile, alwaysAvoid, recentIds }: {
   );
   if (step === 3) return (
     <section className="stack question">
+      {progress(4)}
       <h1>{L("notToday")}</h1>
       <div className="chips">
         {CHIPS.map((c) => {
@@ -160,10 +169,11 @@ export default function Recommender({ lang, profile, alwaysAvoid, recentIds }: {
       <ol>{recipe.steps[lang].map((s, i) => <li key={i}>{s}</li>)}</ol>
 
       {note && <p role="status" className="ok">{note}</p>}
-      <div className="row">
+      <div className="row actions">
         <button onClick={() => run(a, [...skipped, recipe.id])}>{L("anotherOne")}</button>
-        <button className="primary" onClick={async () => {
-          await markEaten(recipe.id);
+        <button className="primary" disabled={saving} aria-busy={saving} onClick={async () => {
+          setSaving(true);
+          await markEaten(recipe.id).finally(() => setSaving(false));
           setRecent([...recent, recipe.id]);
           setNote(L("enjoy"));
         }}>{L("cookingThis")}</button>

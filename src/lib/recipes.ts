@@ -274,7 +274,7 @@ export const RECIPES: Recipe[] = [
   {
     id: "burrito-bowl", name: { tr: "Tavuklu burrito kasesi", en: "Chicken burrito bowl" },
     meals: ["lunch", "dinner"], cuisine: "mexican", minutes: 30,
-    ingredients: [["chicken_breast", 150], ["rice", 60], ["kidney_beans", 120], ["tomato", 100], ["red_pepper", 60], ["avocado", 50], ["lettuce", 50], ["lemon_juice", 10]],
+    ingredients: [["chicken_breast", 150], ["rice", 60], ["kidney_beans", 120], ["tomato", 100], ["red_pepper", 60], ["avocado", 80], ["lettuce", 50], ["lemon_juice", 10]],
     steps: {
       tr: ["Pirinci haşlayın.", "Tavuğu kimyon ve pul biberle tavada pişirip dilimleyin.", "Kaseye pilav, fasulye, tavuk, domates, biber, marul ve avokadoyu dizip limon sıkın."],
       en: ["Cook the rice.", "Season the chicken with cumin and chilli, pan-fry and slice.", "Fill a bowl with rice, beans, chicken, tomato, pepper, lettuce and avocado; squeeze over lemon."],

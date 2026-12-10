@@ -1,7 +1,7 @@
 import type { Lang } from "./engine.ts";
 
 const tr = {
-  appName: "Ne yesem?",
+  appName: "Ne yesem?", stepOf: "Adım {n} / 4",
   meal: "Hangi öğün?", breakfast: "Kahvaltı", lunch: "Öğle", snack: "Ara öğün", dinner: "Akşam",
   mood: "Canın ne istiyor?", protein: "Proteinli", healthy: "Sağlıklı", delicious: "Lezzetli, boş ver",
   cuisine: "Mutfak?", youChoose: "Sen seç", turkish: "Türk", italian: "İtalyan", asian: "Asya", mexican: "Meksika", international: "Dünya",
@@ -33,7 +33,7 @@ const tr = {
 };
 
 const en: typeof tr = {
-  appName: "What should I eat?",
+  appName: "What should I eat?", stepOf: "Step {n} of 4",
   meal: "Which meal?", breakfast: "Breakfast", lunch: "Lunch", snack: "Snack", dinner: "Dinner",
   mood: "What are you in the mood for?", protein: "Protein-focused", healthy: "Healthy", delicious: "Delicious, whatever",
   cuisine: "Cuisine?", youChoose: "You choose", turkish: "Turkish", italian: "Italian", asian: "Asian", mexican: "Mexican", international: "International",

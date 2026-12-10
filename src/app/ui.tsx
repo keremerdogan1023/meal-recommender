@@ -13,7 +13,7 @@ export function ActionForm({ action, lang, children, className }: {
   const [state, formAction, pending] = useActionState(action, undefined);
   return (
     // onSubmit instead of action={...}: React resets action forms after submit, which would wipe input on an error.
-    <form className={className} onSubmit={(e) => {
+    <form className={className} aria-busy={pending} onSubmit={(e) => {
       e.preventDefault();
       const data = new FormData(e.currentTarget);
       startTransition(() => formAction(data));
