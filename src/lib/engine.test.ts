@@ -1,4 +1,5 @@
 import { test } from "node:test";
+import { existsSync } from "node:fs";
 import assert from "node:assert/strict";
 import { NUTRITION } from "./nutrition.ts";
 import { RECIPES, CUISINES } from "./recipes.ts";
@@ -99,6 +100,7 @@ test("every recipe is valid", () => {
     assert.ok(r.meals.length && r.ingredients.length, `${r.id}: empty`);
     assert.equal(r.steps.tr.length, r.steps.en.length, `${r.id}: TR/EN steps differ`);
     assert.ok(r.name.tr && r.name.en, `${r.id}: name`);
+    if (r.photo) assert.ok(existsSync(`public/recipes/${r.id}.jpg`), `${r.id}: photo file missing`);
     for (const [id, g] of r.ingredients) {
       assert.ok(NUTRITION[id], `${r.id}: unknown ingredient ${id}`);
       assert.ok(g > 0, `${r.id}: ${id} grams`);

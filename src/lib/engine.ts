@@ -12,6 +12,7 @@ export type Recipe = {
   minutes: number;
   delicious?: boolean; // hand-tagged comfort food
   deepFried?: boolean;
+  photo?: boolean; // public/recipes/<id>.jpg, 1200×900
   ingredients: [id: string, grams: number][];
   steps: { tr: string[]; en: string[] };
 };

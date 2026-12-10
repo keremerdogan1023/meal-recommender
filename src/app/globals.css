@@ -174,6 +174,13 @@ button.choice.selected { background: var(--raised-hi); box-shadow: inset 0 0 0 2
   display: flex; flex-direction: column; gap: .5rem; padding: 1.4rem 1.4rem 1.25rem;
   background: var(--raised); box-shadow: inset 0 0 0 1px var(--line), 0 24px 48px -24px rgba(0, 0, 0, .7);
 }
+/* Photo bleeds to the card edges and fades into it, so the title sits on the warm surface. */
+.hero .photo {
+  display: block; width: calc(100% + 2.8rem); height: auto; aspect-ratio: 3 / 2; object-fit: cover;
+  margin: -1.4rem -1.4rem .25rem; border-radius: var(--r-card) var(--r-card) 0 0;
+  mask-image: linear-gradient(to bottom, #000 70%, transparent);
+  pointer-events: none; user-select: none;
+}
 .hero h1 { margin: 0 0 .75rem; font-size: var(--step-2); line-height: 1.06; }
 .hero .kcal { margin: 0; color: var(--text-soft); }
 .hero .kcal strong { font-size: 1.6rem; font-weight: 800; color: var(--text); letter-spacing: -0.01em; margin-right: .2rem; }

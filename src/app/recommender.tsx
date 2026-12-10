@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type ReactNode } from "react";
+import Image from "next/image";
 import { RECIPES, CUISINES } from "@/lib/recipes";
 import { NUTRITION, GROUP_NAMES, type Group } from "@/lib/nutrition";
 import { recommend, resolveAvoid, serve, type Answers, type Lang, type Meal, type Mood, type Profile, type Result } from "@/lib/engine";
@@ -162,6 +163,10 @@ export default function Recommender({ lang, profile, alwaysAvoid, recentIds }: {
       <div className="deck">
         <div className="peek" aria-hidden="true" />
         <div className="hero swipeable" ref={swipeRef as React.RefObject<HTMLDivElement>} {...swipe}>
+          {recipe.photo && (
+            <Image className="photo" src={`/recipes/${recipe.id}.jpg`} alt="" width={1200} height={900}
+              sizes="(max-width: 600px) 100vw, 560px" preload draggable={false} />
+          )}
           <p className="eyebrow">{L(recipe.cuisine as Key)} · {recipe.minutes} {L("minutes")}</p>
           <h1>{recipe.name[lang]}</h1>
           <p className="kcal"><strong>{Math.round(macros.kcal)}</strong> {L("kcal")}</p>
