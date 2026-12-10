@@ -47,30 +47,30 @@ export default function Recommender({ lang, profile, alwaysAvoid, recentIds }: {
   );
 
   if (step === 0) return (
-    <section className="stack">
+    <section className="stack question">
       <h1>{L("meal")}</h1>
       {MEALS.map((m) => choice(L(m), a.meal === m, () => { setA({ ...a, meal: m }); setStep(1); }))}
     </section>
   );
   if (step === 1) return (
-    <section className="stack">
+    <section className="stack question">
       <h1>{L("mood")}</h1>
       {MOODS.map((m) => choice(L(m), false, () => { setA({ ...a, mood: m }); setStep(2); }))}
-      <button className="link" onClick={() => setStep(0)}>← {L("back")}</button>
+      <button className="link" onClick={() => setStep(0)}>{L("back")}</button>
     </section>
   );
   if (step === 2) return (
-    <section className="stack">
+    <section className="stack question">
       <h1>{L("cuisine")}</h1>
       {choice(L("youChoose"), false, () => { setA({ ...a, cuisine: null }); setStep(3); })}
-      <div className="grid2">
+      <div className="choices">
         {CUISINES.map((c) => choice(L(c), false, () => { setA({ ...a, cuisine: c }); setStep(3); }))}
       </div>
-      <button className="link" onClick={() => setStep(1)}>← {L("back")}</button>
+      <button className="link" onClick={() => setStep(1)}>{L("back")}</button>
     </section>
   );
   if (step === 3) return (
-    <section className="stack">
+    <section className="stack question">
       <h1>{L("notToday")}</h1>
       <div className="chips">
         {CHIPS.map((c) => {
@@ -81,7 +81,7 @@ export default function Recommender({ lang, profile, alwaysAvoid, recentIds }: {
       <input value={freeText} onChange={(e) => setFreeText(e.target.value)} placeholder={L("notTodayHint")} aria-label={L("notTodayHint")} />
       {unknownTyped.length > 0 && <p className="error">{L("notRecognised")} {unknownTyped.join(", ")}</p>}
       <button className="primary" onClick={finish}>{L("findMeal")}</button>
-      <button className="link" onClick={() => setStep(2)}>← {L("back")}</button>
+      <button className="link" onClick={() => setStep(2)}>{L("back")}</button>
     </section>
   );
 
@@ -95,7 +95,7 @@ export default function Recommender({ lang, profile, alwaysAvoid, recentIds }: {
       mood: () => run({ ...a, mood: a.mood === "delicious" ? "healthy" : "delicious" }),
     };
     return (
-      <section className="card stack">
+      <section className="stack question">
         <h1>{L("noMatch")}</h1>
         <p>{L(`loosen_${loosen ?? "none"}` as Key)}</p>
         {loosen && <button className="primary" onClick={fix[loosen]}>{L("tryIt")}</button>}
@@ -111,9 +111,9 @@ export default function Recommender({ lang, profile, alwaysAvoid, recentIds }: {
     return `${pieces ? `${pieces} × ` : ""}${n.name[lang]} (${g} g)`;
   };
   return (
-    <article className="card stack">
+    <article className="stack recipe">
       <h1>{recipe.name[lang]}</h1>
-      <p className="muted">{recipe.minutes} {L("minutes")} · {L(recipe.cuisine as Key)}</p>
+      <p className="meta"><span>{recipe.minutes} {L("minutes")}</span><span>{L(recipe.cuisine as Key)}</span></p>
       <dl className="macros">
         <div><dt>{L("kcal")}</dt><dd>{Math.round(macros.kcal)}</dd></div>
         <div><dt>{L("p")}</dt><dd>{Math.round(macros.p)} g</dd></div>
@@ -129,6 +129,7 @@ export default function Recommender({ lang, profile, alwaysAvoid, recentIds }: {
       )}
 
       <h2>{L("ingredients")}</h2>
+      <p className="hint">{L("haveIt")}</p>
       <ul className="ingredients">
         {ingredients.map((ing) => (
           <li key={ing[0]}>
@@ -138,12 +139,11 @@ export default function Recommender({ lang, profile, alwaysAvoid, recentIds }: {
                 if (next.has(ing[0])) next.delete(ing[0]); else next.add(ing[0]);
                 setHave(next);
               }} />
-              {fmt(ing)}
+              <span>{fmt(ing)}</span>
             </label>
           </li>
         ))}
       </ul>
-      <p className="muted small">☑ = {L("haveIt")}</p>
 
       {missing.length > 0 && have.size > 0 && (
         <div className="shopping">

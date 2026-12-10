@@ -23,8 +23,8 @@ export default async function AdminPage() {
         {users.map((u) => (
           <details key={u.id}>
             <summary>
-              <strong>{u.username}</strong>{u.is_admin && <span className="muted"> · {t(lang, "isAdmin")}</span>}
-              {u.disabled && <span className="error"> · {t(lang, "isDisabled")}</span>}
+              <strong>{u.username}</strong>{u.is_admin && <span className="tag">{t(lang, "isAdmin")}</span>}
+              {u.disabled && <span className="tag warn">{t(lang, "isDisabled")}</span>}
             </summary>
             <div className="stack">
               <ActionForm action={resetPassword} lang={lang} className="row">
