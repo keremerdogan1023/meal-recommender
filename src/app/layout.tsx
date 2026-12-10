@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
-import { Bricolage_Grotesque } from "next/font/google";
+import { Nunito } from "next/font/google";
 import "./globals.css";
 import { currentUser } from "@/lib/auth";
 import { getLang } from "@/lib/lang";
@@ -8,11 +8,11 @@ import { t } from "@/lib/i18n";
 import { logoutAction } from "./actions";
 import { LangToggle } from "./ui";
 
-// One family for the whole UI: wide, heavy cuts for questions and dish names, regular for text.
-const brand = Bricolage_Grotesque({ subsets: ["latin", "latin-ext"], variable: "--font-brand", display: "swap" });
+// Rounded type: Apple devices use SF Rounded (ui-rounded in globals.css); Nunito is the close match elsewhere.
+const brand = Nunito({ subsets: ["latin", "latin-ext"], weight: ["400", "600", "700", "800"], variable: "--font-brand", display: "swap" });
 
 export const metadata: Metadata = { title: "Ne yesem?", appleWebApp: { capable: true, title: "Ne yesem?" } };
-export const viewport: Viewport = { themeColor: "#fbfcfe", width: "device-width", initialScale: 1, viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: "#1f1612", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const [lang, user] = await Promise.all([getLang(), currentUser()]);

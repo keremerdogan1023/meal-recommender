@@ -2,13 +2,19 @@
 
 import { useRef, type PointerEvent, type MouseEvent } from "react";
 
-const FLING = 0.5; // px/ms (500 px/s): a quick flick dismisses even over a short distance
+// Where a flick would coast to (iOS scroll deceleration, 0.998/ms): a quick flick dismisses even over a short distance.
+const project = (v: number) => v * 0.998 / (1 - 0.998); // v in px/ms
+const rubberband = (x: number, d: number) => (x * d * 0.55) / (d + 0.55 * Math.abs(x));
+const SETTLE = "cubic-bezier(0.32, 0.72, 0, 1)";
+// Critically damped feel with a touch of overshoot: only used after a drag, when the card carried momentum.
+const BOUNCE = "linear(0, .157 4.5%, .5 10.7%, .797 17.1%, .957 23.6%, 1.035 30.4%, 1.058 37.5%, 1.05 45%, 1.027 53.5%, 1.008 63%, .998 75%, 1)";
 const INTERACTIVE = "button, input, select, a, textarea";
 
 /**
  * Swipe left to dismiss. While the finger is down the element follows it 1:1 (direct transform writes,
- * no React state); on release it flies off at the release speed or snaps back fast.
- * Vertical drags stay native scrolling (touch-action: pan-y in CSS).
+ * no React state) and the card behind it (previous sibling, `.peek`) grows toward the front.
+ * On release the projected landing point decides: fly off at the release speed, or spring back.
+ * The next recipe then rises from the peek position. Vertical drags stay native scrolling (touch-action: pan-y).
  */
 export function useSwipeLeft(onDismiss: () => void) {
   const el = useRef<HTMLElement | null>(null);
@@ -19,7 +25,14 @@ export function useSwipeLeft(onDismiss: () => void) {
   const set = (x: number, transition = "none") => {
     const node = el.current!;
     node.style.transition = transition;
-    node.style.transform = x ? `translateX(${x}px)` : "";
+    node.style.transform = x ? `translateX(${x}px) rotate(${(x * 0.03).toFixed(2)}deg)` : "";
+    const peek = node.previousElementSibling as HTMLElement | null;
+    if (peek?.classList.contains("peek")) {
+      const p = Math.min(1, Math.abs(x) / 200);
+      peek.style.transition = transition;
+      peek.style.transform = `translateY(${10 - 10 * p}px) scale(${0.95 + 0.05 * p})`;
+      peek.style.opacity = String(0.55 + 0.45 * p);
+    }
   };
 
   return {
@@ -46,37 +59,43 @@ export function useSwipeLeft(onDismiss: () => void) {
         el.current!.dataset.dragging = "";
         getSelection()?.removeAllRanges();
       }
-      const x = raw > 0 ? raw * 0.2 : raw; // rubber-band to the right: nothing lives there
+      const x = raw > 0 ? rubberband(raw, el.current!.offsetWidth) : raw; // soft wall to the right: nothing lives there
       const dt = e.timeStamp - d.t;
       if (dt > 0) d.v = (x - d.dx) / dt;
       d.dx = x; d.t = e.timeStamp;
       set(x);
     },
-    onPointerUp() {
+    onPointerUp(e: PointerEvent) {
       const d = drag.current;
       drag.current = null;
       delete el.current!.dataset.dragging;
       if (!d?.on) return;
       const width = el.current!.offsetWidth;
       const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (d.dx < -width * 0.4 || (d.v < -FLING && d.dx < -20)) {
+      if (e.timeStamp - d.t > 90) d.v = 0; // finger rested before lifting: no momentum
+      if (d.dx + project(d.v) < -width * 0.5) {
+        navigator.vibrate?.(8);
         if (reduce) { set(0); onDismiss(); return; }
-        const remaining = width + d.dx;
-        const ms = Math.min(300, Math.max(120, remaining / Math.max(-d.v, 1.5))); // leave at the speed it was thrown
-        set(-width * 1.1, `transform ${ms}ms cubic-bezier(0.2, 0.8, 0.4, 1)`);
+        const remaining = width * 1.2 + d.dx;
+        const ms = Math.min(320, Math.max(160, remaining / Math.max(-d.v, 1.4))); // leave at the speed it was thrown
+        set(-width * 1.2, `transform ${ms}ms cubic-bezier(0.2, 0.7, 0.3, 1), opacity ${ms}ms ease`);
         pending.current = setTimeout(() => {
           onDismiss();
-          set(24); // next recipe slides in from the right, the opposite side
-          requestAnimationFrame(() => requestAnimationFrame(() => set(0, "transform 200ms cubic-bezier(0.165, 0.84, 0.44, 1)")));
+          // The next recipe is the card that was waiting behind: it rises from the peek position.
+          const node = el.current;
+          if (!node) return; // no next recipe: the card is gone, the "no match" screen took its place
+          node.style.transition = "none";
+          node.style.transform = "translateY(10px) scale(0.95)";
+          requestAnimationFrame(() => requestAnimationFrame(() => set(0, `transform 440ms ${SETTLE}, opacity 300ms ease`)));
         }, ms);
       } else {
-        set(0, reduce ? "none" : "transform 200ms cubic-bezier(0.165, 0.84, 0.44, 1)");
+        set(0, reduce ? "none" : `transform 520ms ${BOUNCE}, opacity 300ms ease`);
       }
     },
     onPointerCancel() {
       drag.current = null;
       delete el.current!.dataset.dragging;
-      set(0, "transform 200ms ease-out");
+      set(0, `transform 440ms ${SETTLE}, opacity 300ms ease`);
     },
     // A drag that ends over a checkbox label must not tick it.
     onClickCapture(e: MouseEvent) {
